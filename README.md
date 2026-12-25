@@ -12,8 +12,8 @@ Råb "Hvor er du, Kyllegunda?", og telefonen svarer BAWK og blinker BAWK i morse
 - **Hun tier**, når telefonen vendes eller løftes, når du trykker "Ti stille", eller efter 30 sekunder.
 
 ## Hent
-Hvert push til `main` bygger en APK under **Releases**. Det er debug-signerede testbyg uden hemmelige nøgler,
-så afinstallér den gamle, før du installerer en ny (og lær hønen op igen).
+APK'en ligger under **Releases** og på grenen `apk`. Det er en testudgave, signeret med en fast testnøgle uden for GitHub,
+så nye versioner kan lægges oven på gamle. Kommer du fra "Testbyg 1", skal du afinstallere den først.
 
 ## Kendte grænser
 - Mikrofonen er åben, mens hun lytter: Androids mikrofonprik er tændt, og det koster strøm.
