@@ -67,6 +67,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         ask = button(box, R.string.test_ask, v -> startService(ListenService.intent(this, ListenService.ASK)));
         stats = text(box, "", 16);
         text(box, getString(R.string.privacy), 14);
+        Updater.addTo(this, box);
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
         scroll.addView(box);

@@ -19,14 +19,14 @@ jobs:
       # Maven Central throttles now and then, so give it a few chances.
       - run: |
           for i in 1 2 3; do
-            gradle testDebugUnitTest assembleDebug --stacktrace && exit 0
+            gradle testLabDebugUnitTest assembleDebug --stacktrace && exit 0
             sleep 60
           done
           exit 1
       - name: Vis fejlede tests
         if: failure()
         run: |
-          grep -hA6 '<failure' app/build/test-results/testDebugUnitTest/*.xml | cut -c1-300 | head -30 | sed 's/^/::error::/' || true
+          grep -hA6 '<failure' app/build/test-results/testLabDebugUnitTest/*.xml | cut -c1-300 | head -30 | sed 's/^/::error::/' || true
       # The published APK comes from the apk branch. It is signed with one steady test key outside GitHub,
       # so new versions install over old ones, and no key ever has to live in here.
       - name: Hent APK fra apk-grenen

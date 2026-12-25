@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy">Testudgave: går kun på nettet, når du trykker “Tjek for ny version”, og kun til GitHub. Intet, hun hører, bliver sendt. Hun gemmer et lydmønster af dit kald og ét klip: dit eget svar på, hvor du lagde telefonen. Det slettes, når telefonen er fundet.</string>
+    <string name="update_check">Tjek for ny version (du har %1$s)</string>
+    <string name="update_looking">Kigger i hønsehuset…</string>
+    <string name="update_fetching">Henter %1$s…</string>
+    <string name="update_none">%1$s er den nyeste. Tjek igen</string>
+    <string name="update_failed">Det gik galt. Prøv igen</string>
+</resources>
