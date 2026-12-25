@@ -6,8 +6,16 @@ import android.media.AudioFormat;
 import android.media.AudioTrack;
 import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import dk.bawk.hvorbawkdu.core.HenVoice;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
 /** Everything she says, on the alarm channel. All calls block; use a background thread. */
@@ -31,15 +39,17 @@ final class Voice {
         int result = -1;
         try {
             Set<android.speech.tts.Voice> all = ok == TextToSpeech.SUCCESS ? tts.getVoices() : null;
+            android.speech.tts.Voice best = null;
             if (all != null) for (android.speech.tts.Voice v : all) {
                 if (!new Locale(lang).getLanguage().equals(v.getLocale().getLanguage()) || v.isNetworkConnectionRequired()
                         || v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
-                if (tts.setVoice(v) == TextToSpeech.SUCCESS) { result = 1; break; }
+                if (best == null || v.getQuality() > best.getQuality()) best = v;
             }
+            if (best != null && tts.setVoice(best) == TextToSpeech.SUCCESS) result = 1;
             if (result == 1) {
                 tts.setAudioAttributes(ALARM);
-                tts.setPitch(1.5f);
-                tts.setSpeechRate(0.95f);
+                tts.setPitch(1.25f);
+                tts.setSpeechRate(0.9f);
             }
         } catch (RuntimeException e) {
             result = -1;
@@ -52,14 +62,33 @@ final class Voice {
         warmUp(c);
         for (int i = 0; i < 60 && state == 0 && !stop.getAsBoolean(); i++) SystemClock.sleep(50);
         if (state != 1 || stop.getAsBoolean()) return;
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "hen") != TextToSpeech.SUCCESS) return;
-        long start = SystemClock.elapsedRealtime();
-        while (!stop.getAsBoolean()) {
-            long t = SystemClock.elapsedRealtime() - start;
-            if (t > 10_000 || t > 700 && !tts.isSpeaking()) break;
-            SystemClock.sleep(50);
+        HenVoice.Wav w = render(c, text, stop);
+        if (w != null) play(HenVoice.henify(w.pcm, w.rate), w.rate, stop);
+    }
+
+    /** Lets the phone read the text into a file, so it can be given a proper hen's throat. */
+    private static HenVoice.Wav render(Context c, String text, BooleanSupplier stop) {
+        File f = new File(c.getCacheDir(), "line-" + Thread.currentThread().getId() + ".wav");
+        String id = "hen-" + SystemClock.elapsedRealtimeNanos();
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicBoolean ok = new AtomicBoolean();
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String u) { }
+            @Override public void onDone(String u) { if (id.equals(u)) { ok.set(true); done.countDown(); } }
+            @Override public void onError(String u) { if (id.equals(u)) done.countDown(); }
+        });
+        try {
+            if (tts.synthesizeToFile(text, null, f, id) != TextToSpeech.SUCCESS) return null;
+            for (int i = 0; i < 100 && !stop.getAsBoolean(); i++) if (done.await(100, TimeUnit.MILLISECONDS)) break;
+            return ok.get() ? HenVoice.parse(Files.readAllBytes(f.toPath())) : null;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return null;
+        } finally {
+            f.delete();
         }
-        tts.stop();
     }
 
     static void play(short[] pcm, int rate, BooleanSupplier stop) {

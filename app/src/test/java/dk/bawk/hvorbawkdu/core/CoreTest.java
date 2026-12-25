@@ -38,6 +38,26 @@ public class CoreTest {
         assertTrue(m.score(Mfcc.compute(other), 1) < 1);
     }
 
+    @Test public void henVoiceKeepsLengthAndIsLoud() {
+        short[] in = phrase(500, 1800, 900), out = HenVoice.henify(in, 16000);
+        assertEquals(in.length, out.length);
+        int max = 0;
+        for (short s : out) max = Math.max(max, Math.abs(s));
+        assertTrue(max > 25000);
+        assertEquals(10, HenVoice.henify(new short[10], 22050).length);
+    }
+
+    @Test public void readsWavAndRefusesJunk() {
+        java.nio.ByteBuffer b = java.nio.ByteBuffer.allocate(48).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        b.put("RIFF".getBytes()).putInt(40).put("WAVEfmt ".getBytes()).putInt(16).putShort((short) 1).putShort((short) 1)
+                .putInt(22050).putInt(44100).putShort((short) 2).putShort((short) 16).put("data".getBytes()).putInt(4)
+                .putShort((short) 5).putShort((short) -6);
+        HenVoice.Wav w = HenVoice.parse(b.array());
+        assertEquals(22050, w.rate);
+        assertArrayEquals(new short[] {5, -6}, w.pcm);
+        assertNull(HenVoice.parse(new byte[60]));
+    }
+
     @Test public void twoNearMissesCount() {
         PhraseMatcher m = new PhraseMatcher(List.of());
         assertFalse(m.accept(0.95, 1000));
