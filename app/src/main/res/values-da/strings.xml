@@ -33,6 +33,7 @@
     <string name="nope">Nej.</string>
     <string-array name="ask">
         <item>Øh. Er det her et af dine smarte steder?</item>
+        <item>Det lugter af kage. Er jeg i kagedåsen?</item>
         <item>Her er mørkt. Hvor er det, du lægger mig?</item>
         <item>Og hvor er vi så henne? Til referatet.</item>
         <item>Jeg kender den her følelse. Sig højt, hvor jeg er.</item>

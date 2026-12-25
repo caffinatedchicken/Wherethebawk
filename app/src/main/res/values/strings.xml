@@ -33,6 +33,7 @@
     <string name="nope">No.</string>
     <string-array name="ask">
         <item>Uh. Is this one of your smart places?</item>
+        <item>I smell cake. Am I in the cake tin?</item>
         <item>It is dark in here. Where are you putting me?</item>
         <item>And where is this, for the record?</item>
         <item>I know this feeling. Say out loud where I am.</item>
