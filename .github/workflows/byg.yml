@@ -34,4 +34,7 @@ jobs:
       - name: Læg APK under Releases
         if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "test-${{ github.run_number }}" wherethebawk.apk --target "$GITHUB_SHA" --prerelease --title "Testbyg ${{ github.run_number }}" --notes "Hent wherethebawk.apk herunder. Testudgave."
+        run: |
+          V=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          gh release view "v$V" >/dev/null 2>&1 && exit 0
+          gh release create "v$V" wherethebawk.apk --target "$GITHUB_SHA" --prerelease --title "Version $V" --notes "Hent wherethebawk.apk herunder. Testudgave."

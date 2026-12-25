@@ -71,7 +71,7 @@ public final class ListenService extends Service {
                     if (heard == null) continue;
                     double score = matcher.score(Mfcc.compute(heard), Store.sensitivity(this));
                     Store.prefs(this).edit().putInt(Store.LAST, (int) Math.min(999, score * 100)).apply();
-                    called = score >= 1;
+                    called = matcher.accept(score, SystemClock.elapsedRealtime());
                 }
             } catch (IOException e) { // Another app has the microphone, e.g. a phone call. Try again shortly.
                 for (int i = 0; i < 30 && alive; i++) SystemClock.sleep(100);

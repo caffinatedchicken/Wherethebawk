@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Hvor BAWK du?</string>
-    <string name="intro">Lær hønen dit kald, fx “Hvor er du, Kyllegunda?”. Sig de samme ord %1$d gange. Jo længere navn, jo færre falske alarmer.</string>
+    <string name="intro">Lær hønen dit kald, fx “Hvor er du, Kyllegunda?”. Sig de samme ord %1$d gange: to roligt og så to råbt, som om du mener det. Jo længere navn, jo færre falske alarmer.</string>
     <string name="teach">Lær hønen op</string>
-    <string name="teach_now">Sig det nu (%1$d af %2$d)…</string>
+    <string name="teach_now">Sig det roligt (%1$d af %2$d)…</string>
+    <string name="teach_shout">RÅB det nu (%1$d af %2$d)…</string>
     <string name="teach_short">For kort. Sig hele sætningen. (%1$d af %2$d)</string>
     <string name="teach_done">Den er lært. Hun lader, som om hun vidste det i forvejen.</string>
-    <string name="teach_uneven">Lært, men du sagde det ret forskelligt. Lær hende det igen, hvis hun ignorerer dig.</string>
+    <string name="teach_uneven">Lært, men kaldene lignede ikke hinanden ret meget. Lær hende det igen, hvis hun ignorerer dig.</string>
     <string name="start">Begynd at lytte</string>
     <string name="stop">Stop med at lytte</string>
     <string name="test">Test BAWK</string>

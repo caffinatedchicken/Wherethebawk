@@ -167,7 +167,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
     private void record() {
         List<List<float[][]>> takes = new ArrayList<>();
         int result = 0;
-        say(R.string.teach_now, 1);
+        say(R.string.teach_now, 1); // Two calm, then two shouted: a shout is almost another voice.
         try (Mic mic = new Mic()) {
             Segmenter seg = new Segmenter();
             short[] block = new short[Segmenter.BLOCK];
@@ -178,11 +178,12 @@ public final class MainActivity extends Activity implements SharedPreferences.On
                 if (take == null) continue;
                 if (take.length < MIN_FRAMES * Mfcc.HOP) { say(R.string.teach_short, takes.size() + 1); continue; }
                 takes.add(Rooms.variants(take));
-                if (takes.size() < TAKES) say(R.string.teach_now, takes.size() + 1);
+                if (takes.size() < TAKES) say(takes.size() < 2 ? R.string.teach_now : R.string.teach_shout, takes.size() + 1);
             }
             if (takes.size() == TAKES) {
                 Store.save(this, takes);
-                result = PhraseMatcher.spread(takes) > 4.6 ? R.string.teach_uneven : R.string.teach_done;
+                result = PhraseMatcher.alike(takes.get(0), takes.get(1)) && PhraseMatcher.alike(takes.get(2), takes.get(3))
+                        ? R.string.teach_done : R.string.teach_uneven;
             }
         } catch (IOException e) {
             result = R.string.mic_failed;

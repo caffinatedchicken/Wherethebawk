@@ -1,42 +1,71 @@
 package dk.bawk.hvorbawkdu.core;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Compares an utterance with the taught takes. Works in any language, since it matches sound, not words. */
 public final class PhraseMatcher {
-    /** Limits found by testing on synthetic Danish speech; real voices may move them, hence the slider. */
-    private static final double MIN_LIMIT = 4.6, MAX_LIMIT = 5.2;
+    /**
+     * How alike the call must be, compared with scrambled versions of itself (0 = identical, 1 = no better than
+     * scrambled). Measured this way, noise, distance and shouting hurt both sides alike and mostly cancel out.
+     */
+    static final double LIMIT = 0.78;
+    /** Two of these within ten seconds also count: someone repeating themselves is probably calling. */
+    static final double NEAR = 0.92;
+    private static final long REPEAT_MS = 10_000;
+    private static final int[][] ORDERS = {{2, 0, 3, 1}, {3, 2, 1, 0}, {1, 3, 0, 2}};
     private final List<List<float[][]>> takes;
-    private final double limit;
+    private final List<List<float[][]>> scrambled = new ArrayList<>();
+    private long lastNear = Long.MIN_VALUE / 2;
 
     /** Each take is a list of variants (see Rooms), the clean one first. */
     public PhraseMatcher(List<List<float[][]>> takes) {
         this.takes = takes;
-        this.limit = Math.max(MIN_LIMIT, Math.min(MAX_LIMIT, spread(takes) * 1.2));
+        for (List<float[][]> t : takes) {
+            List<float[][]> s = new ArrayList<>();
+            for (float[][] v : t) for (int[] order : ORDERS) s.add(scramble(v, order));
+            scrambled.add(s);
+        }
     }
 
-    /** Average distance between the clean takes: how much this person varies. */
-    public static double spread(List<List<float[][]>> t) {
-        double sum = 0;
-        int n = 0;
-        for (int i = 0; i < t.size(); i++)
-            for (int j = 0; j < t.size(); j++)
-                if (i != j) { sum += Math.min(20, distance(t.get(i).get(0), t.get(j).get(0))); n++; }
-        return n == 0 ? 0 : sum / n;
+    /** False if two takes that should sound alike do not. */
+    public static boolean alike(List<float[][]> a, List<float[][]> b) {
+        return Math.min(distance(a.get(0), b.get(0)), distance(b.get(0), a.get(0))) < 6.5;
+    }
+
+    private static float[][] scramble(float[][] t, int[] order) {
+        float[][] out = new float[t.length][];
+        int k = 0;
+        for (int q : order) for (int i = q * t.length / 4; i < (q + 1) * t.length / 4; i++) out[k++] = t[i];
+        return out;
     }
 
     /** 1.0 or more is a hit. sensitivity: 1.0 is normal, higher is more eager. */
     public double score(float[][] heard, double sensitivity) {
-        if (takes.isEmpty()) return 0;
-        double[] d = new double[takes.size()];
+        double d = nearest(takes, heard);
+        if (d > 11) return 0;
+        return LIMIT * sensitivity * nearest(scrambled, heard) / Math.max(0.01, d);
+    }
+
+    /** Decides whether to answer, given a score and when it was heard. */
+    public boolean accept(double score, long now) {
+        if (score >= 1) return true;
+        if (score < NEAR) return false;
+        boolean again = now - lastNear < REPEAT_MS;
+        lastNear = again ? Long.MIN_VALUE / 2 : now;
+        return again;
+    }
+
+    /** Average of the two best takes, so one odd take cannot set her off alone. */
+    private static double nearest(List<List<float[][]>> all, float[][] heard) {
+        if (all.isEmpty()) return 1e9;
+        double[] d = new double[all.size()];
         for (int i = 0; i < d.length; i++) {
             d[i] = 1e9;
-            for (float[][] v : takes.get(i)) d[i] = Math.min(d[i], distance(v, heard));
+            for (float[][] v : all.get(i)) d[i] = Math.min(d[i], distance(v, heard));
         }
         java.util.Arrays.sort(d);
-        // Two takes must agree, so one odd take cannot set her off alone.
-        double best = d.length > 1 ? (d[0] + d[1]) / 2 : d[0];
-        return limit * sensitivity / Math.max(0.01, best);
+        return d.length > 1 ? (d[0] + d[1]) / 2 : d[0];
     }
 
     /** Subsequence DTW: the take must be found whole, but talk before and after is allowed. */

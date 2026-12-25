@@ -8,13 +8,26 @@ import java.util.Random;
 public final class Rooms {
     private Rooms() {}
 
-    /** The take itself, then noisy and echoing versions of it, as sound patterns. */
+    /** The take itself, then versions with noise and echo, and with the voice raised, as sound patterns. */
     public static List<float[][]> variants(short[] take) {
+        short[] raised = raise(take, 1.10);
         List<float[][]> out = new ArrayList<>();
         out.add(Mfcc.compute(take));
-        out.add(Mfcc.compute(render(take, 0.0, 18)));
         out.add(Mfcc.compute(render(take, 0.8, 22)));
         out.add(Mfcc.compute(render(take, 0.8, 12)));
+        out.add(Mfcc.compute(raised));
+        out.add(Mfcc.compute(render(raised, 0.8, 16)));
+        return out;
+    }
+
+    /** Shifts the whole voice up, roughly what happens when someone shouts at a hen. */
+    static short[] raise(short[] x, double by) {
+        short[] out = new short[(int) ((x.length - 1) / by)];
+        for (int i = 0; i < out.length; i++) {
+            double at = i * by;
+            int k = (int) at;
+            out[i] = (short) (x[k] + (at - k) * (x[k + 1] - x[k]));
+        }
         return out;
     }
 

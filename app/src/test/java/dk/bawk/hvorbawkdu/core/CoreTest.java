@@ -38,6 +38,16 @@ public class CoreTest {
         assertTrue(m.score(Mfcc.compute(other), 1) < 1);
     }
 
+    @Test public void twoNearMissesCount() {
+        PhraseMatcher m = new PhraseMatcher(List.of());
+        assertFalse(m.accept(0.95, 1000));
+        assertTrue(m.accept(0.95, 6000));
+        assertFalse(m.accept(0.95, 7000));
+        assertFalse(m.accept(0.95, 60000));
+        assertFalse(m.accept(0.5, 61000));
+        assertTrue(m.accept(1.0, 90000));
+    }
+
     @Test public void segmenterFindsOneUtterance() {
         Segmenter s = new Segmenter();
         short[] call = phrase(500, 1800, 900), block = new short[160];

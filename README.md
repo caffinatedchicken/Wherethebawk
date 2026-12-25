@@ -2,7 +2,7 @@
 
 Råb "Hvor er du, Kyllegunda?", og telefonen svarer BAWK og blinker BAWK i morse (`-... .- .-- -.-`).
 
-- **Du lærer hønen kaldet:** sig det fire gange. Appen sammenligner lyd, ikke ord, så navn og sprog er frit.
+- **Du lærer hønen kaldet:** sig det to gange roligt og to gange råbt. Appen sammenligner lyd, ikke ord, så navn og sprog er frit.
 - **Smarte steder:** ryger telefonen fra lys til mørke i hånden på dig og bliver liggende, spørger hun, hvor du lægger hende.
   Dit svar gemmes og afspilles, når du kalder. Det slettes, når telefonen er fundet.
 - **Humør:** hun bliver mere fornærmet, jo flere gange du kalder på en dag.

@@ -9,7 +9,7 @@ import java.util.List;
 /** Keeps the sound patterns (never the recordings) and the settings. */
 final class Store {
     static final String SENSITIVITY = "sensitivity", LAST = "last", SPOTS_ON = "spots_on", STATS = "stats";
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     private Store() {}
 

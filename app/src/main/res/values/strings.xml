@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Where the BAWK?</string>
-    <string name="intro">Teach the hen your call, e.g. “Where are you, Henrietta?”. Say the same words %1$d times. The longer the name, the fewer false alarms.</string>
+    <string name="intro">Teach the hen your call, e.g. “Where are you, Henrietta?”. Say the same words %1$d times: two calmly, then two shouted like you mean it. The longer the name, the fewer false alarms.</string>
     <string name="teach">Teach the hen</string>
-    <string name="teach_now">Say it now (%1$d of %2$d)…</string>
+    <string name="teach_now">Say it calmly (%1$d of %2$d)…</string>
+    <string name="teach_shout">Now SHOUT it (%1$d of %2$d)…</string>
     <string name="teach_short">Too short. Say the whole sentence. (%1$d of %2$d)</string>
     <string name="teach_done">Got it. She pretends she knew already.</string>
-    <string name="teach_uneven">Learned, but the takes were quite different. If she ignores you, teach her again.</string>
+    <string name="teach_uneven">Learned, but the takes did not sound much alike. If she ignores you, teach her again.</string>
     <string name="start">Start listening</string>
     <string name="stop">Stop listening</string>
     <string name="test">Test BAWK</string>
