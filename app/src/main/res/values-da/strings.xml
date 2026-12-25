@@ -20,5 +20,46 @@
     <string name="mic_failed">Kunne ikke åbne mikrofonen. Måske bruger en anden app den.</string>
     <string name="notif_channel">Lyttende høne</string>
     <string name="notif_text">Lytter efter dit kald. Intet forlader telefonen.</string>
-    <string name="privacy">Virker offline. Appen har ikke adgang til internettet, og dine optagelser gemmes ikke, kun et lydmønster.</string>
+    <string name="privacy">Virker offline og uden internettilladelse. Hun gemmer kun et lydmønster af dit kald og ét klip: dit eget svar på, hvor du lagde telefonen. Det slettes, når telefonen er fundet.</string>
+    <string name="lang">da</string>
+    <string name="morse">BAWK</string>
+    <string name="morse_tired">IGEN</string>
+    <string name="you_said">Og jeg citerer:</string>
+    <string name="spots_switch">Forhør mig, når telefonen ryger et mørkt sted hen</string>
+    <string name="test_ask">Prøv forhøret</string>
+    <string name="stats">Smarte steder i år: %1$d. Heraf smarte: %2$d.</string>
+    <string name="dying">Det bliver mørkt. Jeg ligger under. Bawk.</string>
+    <string name="nope">Nej.</string>
+    <string-array name="ask">
+        <item>Øh. Er det her et af dine smarte steder?</item>
+        <item>Her er mørkt. Hvor er det, du lægger mig?</item>
+        <item>Og hvor er vi så henne? Til referatet.</item>
+        <item>Jeg kender den her følelse. Sig højt, hvor jeg er.</item>
+    </string-array>
+    <string-array name="noted">
+        <item>Noteret. Modigt valg.</item>
+        <item>Det citerer jeg dig for.</item>
+        <item>Bawk. Det er ført til protokols.</item>
+        <item>Ja ja. Genialt.</item>
+    </string-array>
+    <string-array name="mood1">
+        <item>Herovre!</item>
+        <item>Bawk. Jeg er her.</item>
+        <item>Du kaldte?</item>
+    </string-array>
+    <string-array name="mood2">
+        <item>Nå. Dig igen.</item>
+        <item>Herovre. Stadigvæk.</item>
+        <item>Jeg har ikke flyttet mig. I modsætning til dig.</item>
+    </string-array>
+    <string-array name="mood3">
+        <item>Suk. Herovre.</item>
+        <item>Det her har vi talt om.</item>
+        <item>Tredje gang. Jeg tæller.</item>
+    </string-array>
+    <string-array name="mood5">
+        <item>Jeg er begyndt at tro, det er med vilje.</item>
+        <item>Jeg ligger, hvor DU smed mig.</item>
+        <item>Har du overvejet en snor?</item>
+    </string-array>
 </resources>

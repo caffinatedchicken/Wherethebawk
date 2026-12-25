@@ -13,6 +13,18 @@ public final class ChickenSynth {
         cluck(out, 0.46, 0.09, 450, 340, 0.65);
         cluck(out, 0.68, 0.07, 480, 420, 0.70);
         squawk(out, 0.78, 0.75);
+        return finish(out);
+    }
+
+    /** A suspicious "buk... buuuk?" with a rising end. */
+    public static short[] suspicious() {
+        double[] out = new double[(int) (RATE * 0.95)];
+        cluck(out, 0.00, 0.10, 400, 320, 0.6);
+        voice(out, 0.35, 0.50, 0.9, 330, 360, 720, 800, 1700, 0.12);
+        return finish(out);
+    }
+
+    private static short[] finish(double[] out) {
         double max = 1e-9;
         for (double v : out) max = Math.max(max, Math.abs(v));
         short[] pcm = new short[out.length];

@@ -8,16 +8,15 @@ import android.hardware.SensorManager;
 import android.hardware.camera2.CameraAccessException;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
-import android.media.AudioAttributes;
-import android.media.AudioFormat;
 import android.media.AudioManager;
-import android.media.AudioTrack;
 import android.os.SystemClock;
 import dk.bawk.hvorbawkdu.core.ChickenSynth;
+import dk.bawk.hvorbawkdu.core.Mfcc;
 import dk.bawk.hvorbawkdu.core.Morse;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 
-/** Clucks as an alarm and blinks BAWK in Morse until she is hushed, picked up or tired. */
+/** Clucks as an alarm and blinks in Morse until she is hushed, picked up or tired. */
 final class Responder {
     private static final int MAX_MS = 30_000, GRACE_MS = 3_000;
     private static final AtomicBoolean BUSY = new AtomicBoolean();
@@ -27,45 +26,61 @@ final class Responder {
 
     static void hush() { hushed = true; }
 
-    /** Blocks until done. Call from a background thread. */
-    static void bawk(Context c) {
+    /** Blocks until done. Call from a background thread. callsToday 0 means a test. */
+    static void bawk(Context c, int callsToday) {
         if (!BUSY.compareAndSet(false, true)) return;
         hushed = false;
-        AudioManager am = c.getSystemService(AudioManager.class);
         SensorManager sm = c.getSystemService(SensorManager.class);
         long start = SystemClock.elapsedRealtime();
+        BooleanSupplier stop = () -> hushed || SystemClock.elapsedRealtime() - start > MAX_MS;
         SensorEventListener pickup = pickupListener(start);
         Sensor acc = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         if (acc != null) sm.registerListener(pickup, acc, SensorManager.SENSOR_DELAY_UI);
-        Thread light = new Thread(() -> blink(c), "morse");
+        Thread light = new Thread(() -> blink(c, c.getString(callsToday >= 3 ? R.string.morse_tired : R.string.morse)), "morse");
         light.start();
-        int oldVolume = am.getStreamVolume(AudioManager.STREAM_ALARM);
-        int loud = Math.max(oldVolume, (int) Math.ceil(am.getStreamMaxVolume(AudioManager.STREAM_ALARM) * 0.85));
-        AudioTrack track = null;
         try {
-            setVolume(am, loud);
-            short[] pcm = ChickenSynth.bawk();
-            track = new AudioTrack.Builder()
-                    .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                    .setAudioFormat(new AudioFormat.Builder().setSampleRate(ChickenSynth.RATE)
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                    .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(pcm.length * 2).build();
-            track.write(pcm, 0, pcm.length);
-            track.setLoopPoints(0, pcm.length, -1);
-            track.play();
-            while (!hushed && SystemClock.elapsedRealtime() - start < MAX_MS) SystemClock.sleep(50);
-        } catch (RuntimeException e) {
-            // No sound available: let the light do the talking.
-            while (!hushed && SystemClock.elapsedRealtime() - start < MAX_MS) SystemClock.sleep(50);
+            loud(c, 0.85, () -> {
+                short[] call = ChickenSynth.bawk(), hint = Store.loadHint(c);
+                String line = Mood.line(c, callsToday);
+                while (!stop.getAsBoolean()) {
+                    Voice.play(call, ChickenSynth.RATE, stop);
+                    Voice.speak(c, line, stop);
+                    if (hint != null) {
+                        Voice.speak(c, c.getString(R.string.you_said), stop);
+                        Voice.play(hint, Mfcc.RATE, stop);
+                    }
+                    Voice.play(call, ChickenSynth.RATE, stop);
+                }
+            });
         } finally {
             hushed = true;
-            if (track != null) track.release();
-            setVolume(am, oldVolume);
             sm.unregisterListener(pickup);
             try { light.join(1000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             BUSY.set(false);
+        }
+    }
+
+    /** "Is this one of your smart places?" */
+    static void ask(Context c, BooleanSupplier stop) {
+        loud(c, 0.5, () -> {
+            Voice.play(ChickenSynth.suspicious(), ChickenSynth.RATE, stop);
+            Voice.speak(c, Mood.pick(c, R.array.ask), stop);
+        });
+    }
+
+    static void noted(Context c, BooleanSupplier stop) {
+        loud(c, 0.5, () -> Voice.speak(c, Mood.pick(c, R.array.noted), stop));
+    }
+
+    /** Runs with the alarm volume raised to at least this share, then puts it back. */
+    private static void loud(Context c, double share, Runnable r) {
+        AudioManager am = c.getSystemService(AudioManager.class);
+        int old = am.getStreamVolume(AudioManager.STREAM_ALARM);
+        try {
+            setVolume(am, Math.max(old, (int) Math.ceil(am.getStreamMaxVolume(AudioManager.STREAM_ALARM) * share)));
+            r.run();
+        } finally {
+            setVolume(am, old);
         }
     }
 
@@ -90,7 +105,7 @@ final class Responder {
         };
     }
 
-    private static void blink(Context c) {
+    private static void blink(Context c, String message) {
         CameraManager cm = c.getSystemService(CameraManager.class);
         String id = null;
         try {
@@ -100,7 +115,7 @@ final class Responder {
                     break;
                 }
             if (id == null) return;
-            int[] t = Morse.timings("BAWK");
+            int[] t = Morse.timings(message);
             while (!hushed)
                 for (int i = 0; i < t.length && !hushed; i++) {
                     cm.setTorchMode(id, i % 2 == 0);

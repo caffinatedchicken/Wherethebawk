@@ -18,8 +18,8 @@ import java.util.List;
 
 public final class MainActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
     private static final int TAKES = 4, MIN_FRAMES = 85;
-    private TextView status, last;
-    private Button teach, toggle;
+    private TextView status, last, stats;
+    private Button teach, toggle, ask;
     private volatile boolean teaching;
     private boolean taught, listening;
     private Runnable afterPermission;
@@ -41,7 +41,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         text(box, getString(R.string.intro, TAKES), 16);
         teach = button(box, R.string.teach, v -> withMic(this::teach));
         toggle = button(box, R.string.start, v -> withMic(this::toggle));
-        button(box, R.string.test, v -> new Thread(() -> Responder.bawk(getApplicationContext())).start());
+        button(box, R.string.test, v -> new Thread(() -> Responder.bawk(getApplicationContext(), 0)).start());
         button(box, R.string.hush, v -> Responder.hush());
         text(box, getString(R.string.sensitivity), 16);
         SeekBar bar = new SeekBar(this);
@@ -57,6 +57,15 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         });
         box.addView(bar);
         last = text(box, "", 14);
+        Switch spots = new Switch(this);
+        spots.setText(R.string.spots_switch);
+        spots.setTextSize(16);
+        spots.setPadding(0, 24, 0, 24);
+        spots.setChecked(Store.spotsOn(this));
+        spots.setOnCheckedChangeListener((v, on) -> Store.prefs(this).edit().putBoolean(Store.SPOTS_ON, on).apply());
+        box.addView(spots);
+        ask = button(box, R.string.test_ask, v -> startService(ListenService.intent(this, ListenService.ASK)));
+        stats = text(box, "", 16);
         text(box, getString(R.string.privacy), 14);
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
@@ -101,12 +110,14 @@ public final class MainActivity extends Activity implements SharedPreferences.On
     }
 
     @Override public void onSharedPreferenceChanged(SharedPreferences p, String key) {
-        if (Store.LAST.equals(key)) runOnUiThread(this::showLast);
+        if (Store.LAST.equals(key) || Store.STATS.equals(key)) runOnUiThread(this::showLast);
     }
 
     private void showLast() {
         int s = Store.prefs(this).getInt(Store.LAST, -1);
         last.setText(s < 0 ? "" : getString(R.string.last_score, s));
+        int spots = Store.spots(this);
+        stats.setText(getString(R.string.stats, spots, spots - Store.rescues(this)));
     }
 
     private void refresh() {
@@ -114,6 +125,7 @@ public final class MainActivity extends Activity implements SharedPreferences.On
         toggle.setText(listening ? R.string.stop : R.string.start);
         toggle.setEnabled(taught && !teaching);
         teach.setEnabled(!teaching);
+        ask.setEnabled(listening);
         showLast();
     }
 

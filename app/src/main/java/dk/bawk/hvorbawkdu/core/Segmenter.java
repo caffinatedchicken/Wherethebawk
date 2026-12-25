@@ -12,6 +12,9 @@ public final class Segmenter {
 
     public void reset() { preCount = len = loud = quiet = 0; active = false; }
 
+    /** True in the middle of an utterance. */
+    public boolean busy() { return active; }
+
     /** Returns a finished utterance, or null. */
     public short[] feed(short[] b) {
         double e = 0;

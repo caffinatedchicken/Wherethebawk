@@ -3,7 +3,11 @@
 Råb "Hvor er du, Kyllegunda?", og telefonen svarer BAWK og blinker BAWK i morse (`-... .- .-- -.-`).
 
 - **Du lærer hønen kaldet:** sig det fire gange. Appen sammenligner lyd, ikke ord, så navn og sprog er frit.
-- **Offline:** ingen internettilladelse. Optagelser gemmes ikke, kun et lydmønster.
+- **Smarte steder:** ryger telefonen fra lys til mørke i hånden på dig og bliver liggende, spørger hun, hvor du lægger hende.
+  Dit svar gemmes og afspilles, når du kalder. Det slettes, når telefonen er fundet.
+- **Humør:** hun bliver mere fornærmet, jo flere gange du kalder på en dag.
+- **Offline:** ingen internettilladelse. Kun et lydmønster af kaldet og det ene svar gemmes, begge på telefonen.
+  Talen kommer fra telefonens egen oplæsning, og kun stemmer, der virker uden net, bliver brugt.
 - **Lydløs:** hun svarer på alarmkanalen og skruer selv op, og bagefter ned igen.
 - **Hun tier**, når telefonen vendes eller løftes, når du trykker "Ti stille", eller efter 30 sekunder.
 
@@ -14,6 +18,8 @@ så afinstallér den gamle, før du installerer en ny (og lær hønen op igen).
 ## Kendte grænser
 - Mikrofonen er åben, mens hun lytter: Androids mikrofonprik er tændt, og det koster strøm.
 - Efter genstart skal du åbne appen og trykke "Begynd at lytte". Android tillader ikke andet.
+- Telefoner med lyssensor under skærmen kan melde mørkt, når skærmen slukker. Så spørger hun i tide og utide; slå det fra.
+- Med skærmen nedad på et bord ser alt mørkt ud, så dér spørger hun ikke.
 - Genkendelsen er kun afprøvet på syntetisk tale. Brug skyderen, hvis hun er for døv eller for ivrig.
 
 ## Licens

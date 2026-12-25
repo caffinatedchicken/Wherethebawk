@@ -4,19 +4,22 @@ import android.app.*;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.hardware.*;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import dk.bawk.hvorbawkdu.core.*;
 import java.io.IOException;
+import java.util.function.BooleanSupplier;
 
 /** Listens with the screen off, and answers. */
 public final class ListenService extends Service {
-    static final String STOP = "stop", HUSH = "hush";
+    static final String STOP = "stop", HUSH = "hush", ASK = "ask";
     static volatile boolean running;
-    private volatile boolean alive;
+    private volatile boolean alive, suspect;
     private Thread worker;
+    private SensorEventListener sensors;
     private PowerManager.WakeLock wake;
 
     @Override public IBinder onBind(Intent i) { return null; }
@@ -32,6 +35,10 @@ public final class ListenService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (ASK.equals(action)) {
+            if (alive) suspect = true; else stopSelf();
+            return START_NOT_STICKY;
+        }
         if (alive) return START_NOT_STICKY;
         try {
             if (Build.VERSION.SDK_INT >= 30)
@@ -44,6 +51,8 @@ public final class ListenService extends Service {
         alive = running = true;
         wake = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "hvorbawkdu:listen");
         wake.acquire();
+        Voice.warmUp(this);
+        watch();
         worker = new Thread(this::listen, "hen-ear");
         worker.start();
         return START_NOT_STICKY;
@@ -56,7 +65,7 @@ public final class ListenService extends Service {
             boolean called = false;
             try (Mic mic = new Mic()) {
                 Segmenter seg = new Segmenter();
-                while (alive && !called) {
+                while (alive && !called && !suspect) {
                     mic.read(block);
                     short[] heard = seg.feed(block);
                     if (heard == null) continue;
@@ -68,8 +77,51 @@ public final class ListenService extends Service {
                 for (int i = 0; i < 30 && alive; i++) SystemClock.sleep(100);
             }
             // The microphone is closed here, so she does not answer herself.
-            if (called && alive) Responder.bawk(this);
+            if (called && alive) Responder.bawk(this, Store.called(this));
+            else if (suspect && alive) interrogate();
+            suspect = false;
         }
+    }
+
+    /** Asks where she is being put, and keeps whatever is said within seven seconds. */
+    private void interrogate() {
+        BooleanSupplier stop = () -> !alive;
+        Responder.ask(this, stop);
+        short[] answer = null, block = new short[Segmenter.BLOCK];
+        try (Mic mic = new Mic()) {
+            Segmenter seg = new Segmenter();
+            for (int i = 0; i < 700 && alive && answer == null; i++) {
+                mic.read(block);
+                answer = seg.feed(block);
+                // Let someone who started late finish the sentence.
+                if (i == 699 && seg.busy()) i -= 1;
+            }
+            if (answer != null) Store.saveHint(this, answer);
+        } catch (IOException e) {
+            return;
+        }
+        if (answer != null) Responder.noted(this, stop);
+    }
+
+    private void watch() {
+        SensorManager sm = getSystemService(SensorManager.class);
+        Sensor light = sm.getDefaultSensor(Sensor.TYPE_LIGHT), acc = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        if (light == null || acc == null) return;
+        SpotWatcher watcher = new SpotWatcher();
+        sensors = new SensorEventListener() {
+            @Override public void onSensorChanged(SensorEvent e) {
+                long now = SystemClock.elapsedRealtime();
+                if (e.sensor.getType() == Sensor.TYPE_LIGHT) { watcher.light(now, e.values[0]); return; }
+                switch (watcher.accel(now, e.values[0], e.values[1], e.values[2])) {
+                    case SUSPECT: if (Store.spotsOn(ListenService.this)) suspect = true; break;
+                    case RETRIEVED: Store.clearHint(ListenService.this); break;
+                    default:
+                }
+            }
+            @Override public void onAccuracyChanged(Sensor s, int a) { }
+        };
+        sm.registerListener(sensors, light, SensorManager.SENSOR_DELAY_NORMAL);
+        sm.registerListener(sensors, acc, SensorManager.SENSOR_DELAY_NORMAL);
     }
 
     private Notification notification() {
@@ -92,6 +144,7 @@ public final class ListenService extends Service {
 
     @Override public void onDestroy() {
         alive = running = false;
+        if (sensors != null) getSystemService(SensorManager.class).unregisterListener(sensors);
         Responder.hush();
         if (wake != null && wake.isHeld()) wake.release();
         super.onDestroy();

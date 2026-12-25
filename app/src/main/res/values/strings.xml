@@ -20,5 +20,46 @@
     <string name="mic_failed">Could not open the microphone. Another app may be using it.</string>
     <string name="notif_channel">Listening hen</string>
     <string name="notif_text">Listening for your call. Nothing leaves the phone.</string>
-    <string name="privacy">Works offline. The app has no internet permission, and your recordings are not kept, only a sound pattern.</string>
+    <string name="privacy">Works offline, with no internet permission. She keeps only a sound pattern of your call, plus one clip: your own answer to where you put the phone. It is deleted when the phone is found.</string>
+    <string name="lang">en</string>
+    <string name="morse">BAWK</string>
+    <string name="morse_tired">AGAIN</string>
+    <string name="you_said">And I quote:</string>
+    <string name="spots_switch">Question me when the phone goes somewhere dark</string>
+    <string name="test_ask">Try the interrogation</string>
+    <string name="stats">Smart places this year: %1$d. Of which smart: %2$d.</string>
+    <string name="dying">It is getting dark. I am lying under. Bawk.</string>
+    <string name="nope">No.</string>
+    <string-array name="ask">
+        <item>Uh. Is this one of your smart places?</item>
+        <item>It is dark in here. Where are you putting me?</item>
+        <item>And where is this, for the record?</item>
+        <item>I know this feeling. Say out loud where I am.</item>
+    </string-array>
+    <string-array name="noted">
+        <item>Noted. Bold choice.</item>
+        <item>I will quote you on that.</item>
+        <item>Bawk. It is on record.</item>
+        <item>Sure. Genius.</item>
+    </string-array>
+    <string-array name="mood1">
+        <item>Over here!</item>
+        <item>Bawk. I am here.</item>
+        <item>You called?</item>
+    </string-array>
+    <string-array name="mood2">
+        <item>You again.</item>
+        <item>Over here. Still.</item>
+        <item>I have not moved. Unlike you.</item>
+    </string-array>
+    <string-array name="mood3">
+        <item>Sigh. Over here.</item>
+        <item>We have talked about this.</item>
+        <item>Third time. I am counting.</item>
+    </string-array>
+    <string-array name="mood5">
+        <item>I am starting to think you do it on purpose.</item>
+        <item>I am right where YOU threw me.</item>
+        <item>Have you considered a string?</item>
+    </string-array>
 </resources>
