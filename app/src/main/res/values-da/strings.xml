@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hvor BAWK du?</string>
+    <string name="intro">Lær hønen dit kald, fx “Hvor er du, Kyllegunda?”. Sig de samme ord %1$d gange. Jo længere navn, jo færre falske alarmer.</string>
+    <string name="teach">Lær hønen op</string>
+    <string name="teach_now">Sig det nu (%1$d af %2$d)…</string>
+    <string name="teach_short">For kort. Sig hele sætningen. (%1$d af %2$d)</string>
+    <string name="teach_done">Den er lært. Hun lader, som om hun vidste det i forvejen.</string>
+    <string name="teach_uneven">Lært, men du sagde det ret forskelligt. Lær hende det igen, hvis hun ignorerer dig.</string>
+    <string name="start">Begynd at lytte</string>
+    <string name="stop">Stop med at lytte</string>
+    <string name="test">Test BAWK</string>
+    <string name="hush">Ti stille, jeg fandt dig</string>
+    <string name="status_untaught">Hønen kender ikke dit kald endnu.</string>
+    <string name="status_ready">Oplært og har fri.</string>
+    <string name="status_listening">Lytter. Gå du bare ud og smid telefonen væk.</string>
+    <string name="sensitivity">Hørelse: streng ← → ivrig</string>
+    <string name="last_score">Sidst hørt: %1$d%% match (der skal 100%% til)</string>
+    <string name="mic_needed">Uden mikrofonen er hønen døv.</string>
+    <string name="mic_failed">Kunne ikke åbne mikrofonen. Måske bruger en anden app den.</string>
+    <string name="notif_channel">Lyttende høne</string>
+    <string name="notif_text">Lytter efter dit kald. Intet forlader telefonen.</string>
+    <string name="privacy">Virker offline. Appen har ikke adgang til internettet, og dine optagelser gemmes ikke, kun et lydmønster.</string>
+</resources>
